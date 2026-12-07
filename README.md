@@ -61,6 +61,14 @@ Per-seed numbers are in [results/table.md](results/table.md), the table above in
 [results/comparison.md](results/comparison.md). Every run's result file, in CleanJepa's `cleanjepa.result/v1`
 format with the success of each of the 50 tasks, is in [results/](results/).
 
+The same results as columns, beside the three models of CleanJepa's first results figure (LeWM, LpWM, DINO-WM)
+and random moves:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/grid9_columns_dark.png">
+  <img src="results/grid9_columns_light.png" alt="Grid9 planning success by level as columns: Small JEPA (mean of 3 seeds, with whiskers) beside LeWM, LpWM and DINO-WM as published by CleanJepa, and random moves">
+</picture>
+
 ## Other settings
 
 The results above use 30 epochs, a predictor of 1,024 hidden units and a SIGReg weight of 0.025. Each of the
@@ -249,6 +257,7 @@ Other things to keep in mind:
 | `scripts/run_all.py` | trains and evaluates every level and seed |
 | `scripts/make_table.py` | the tables and `summary.json` |
 | `scripts/plot.py` | the figure |
+| `scripts/plot_columns.py` | the same results as columns, beside LeWM, LpWM and DINO-WM |
 | `scripts/make_videos.py` | the videos: replays the evaluation with trained weights and draws every move |
 | `scripts/count_parameters.py` | the parameters of Small JEPA and of CleanJepa's LeWM, LpWM and DINO-WM, part by part |
 | `results/` | one result file per run, the tables, the figure, CleanJepa's published numbers, the model sizes |
