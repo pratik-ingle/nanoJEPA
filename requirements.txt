@@ -1,0 +1,7 @@
+# Tested with Python 3.12 and torch 2.5.1 (CUDA 12.1).
+torch>=2.1
+numpy
+h5py>=3.10
+matplotlib
+# CleanJepa's Grid9 simulator, planner, evaluation and SIGReg, at the commit the results here were made with.
+cleanjepa[wm] @ git+https://github.com/HappyFox001/CleanJepa@2fe4e7488092806731b470cc40081b06e57db2ad

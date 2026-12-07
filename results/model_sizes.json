@@ -1,0 +1,48 @@
+{
+  "what": "Parameters of every model in the Grid9 comparison. 'millions' is the count in millions to two decimals; 'parameters' is the exact count where the network was built and counted (scripts/count_parameters.py).",
+  "notes": [
+    "CleanJepa's trainer prints the size of the whole model, frozen parts included, as 'params=' in the first line of its training log.",
+    "Logs are in the Hugging Face dataset CleanJepa/results; the paths below are inside it.",
+    "LeWM, LpWM and VICReg WM have the same layers (17,915,904 parameters) and different regularizers; LpWM also has a ReLU on the outputs of the projector and of the prediction head, which adds no parameters.",
+    "INTACT is one model scored with two planners, so both of its rows have the same size.",
+    "DINO-WM: CleanJepa publishes no training log for it. Its size here is computed from the dino-wm preset of recipes/train_wm.py at commit 2fe4e74 with the recipe's other defaults: 26,051,328 trained parameters (the predictor, the prediction head and the action embedding) and the 22,056,576 parameters of the frozen, pre-trained DINOv2 ViT-S/14 encoder."
+  ],
+  "small_jepa": {
+    "parameters": 4007488,
+    "millions": 4.01,
+    "parts": {"encoder: 4 convolutions": 690624, "encoder: MLP": 2131008, "predictor: MLP": 1185856},
+    "source": "scripts/count_parameters.py"
+  },
+  "small_jepa_pred512": {
+    "parameters": 3152448,
+    "millions": 3.15,
+    "parts": {"encoder: 4 convolutions": 690624, "encoder: MLP": 2131008, "predictor: MLP": 330816},
+    "source": "scripts/count_parameters.py"
+  },
+  "models": {
+    "LeWM": {
+      "millions": 17.92,
+      "parameters": 17915904,
+      "parts": {"encoder: ViT": 5501376, "projector": 792768, "action embedding": 37632, "predictor: transformer": 10791360, "prediction head": 792768},
+      "source": "grid9/2026-12-04/logs/train_l0.log (params=17.92M); parts from scripts/count_parameters.py"
+    },
+    "LpWM": {
+      "millions": 17.92,
+      "parameters": 17915904,
+      "source": "scripts/count_parameters.py (the lpwm preset at commit 2fe4e74: LeWM's layers, a ReLU on two outputs, RDMReg); CleanJepa publishes no training log for it"
+    },
+    "DINO-WM": {
+      "millions": 48.11,
+      "parameters": 48107904,
+      "trained": 26051328,
+      "frozen": 22056576,
+      "parts": {"encoder: DINOv2 ViT-S/14, frozen": 22056576, "action embedding": 148992, "predictor: transformer": 24322944, "prediction head": 1579392},
+      "source": "computed, see the note above; the trained part from scripts/count_parameters.py, the encoder from the published dinov2_vits14 weights"
+    },
+    "VICReg WM": {"millions": 17.92, "source": "grid9/2026-12-06/logs/train_vicreg_l0.log (params=17.92M)"},
+    "Token WM": {"millions": 17.17, "source": "grid9/2026-12-06/logs/train_token_l0.log (params=17.17M)"},
+    "SADL": {"millions": 17.92, "source": "grid9/2026-12-06/logs/train_sadl_l0.log (params=17.92M)"},
+    "INTACT (CEM)": {"millions": 20.81, "source": "grid9/2026-12-06/logs/train_intact_l0.log (params=20.81M)"},
+    "INTACT (direct)": {"millions": 20.81, "source": "grid9/2026-12-06/logs/train_intact_l0.log (params=20.81M)"}
+  }
+}

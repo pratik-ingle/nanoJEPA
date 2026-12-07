@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this code or its results, please cite the blog post below, together with CleanJepa, LeWM and LeJEPA."
+type: software
+title: "Small JEPA: a 4M-parameter CNN and MLP world model with SIGReg on Grid9"
+authors:
+  - family-names: Ingle
+    given-names: Pratik
+repository-code: "https://github.com/pratik-ingle/smallJEPA"
+url: "https://pratik-ingle.github.io/writing/small-jepa/"
+license: MIT
+preferred-citation:
+  type: blog
+  title: "Small JEPA: A 4M-Parameter World Model on Grid9"
+  authors:
+    - family-names: Ingle
+      given-names: Pratik
+  year: 2026
+  url: "https://pratik-ingle.github.io/writing/small-jepa/"

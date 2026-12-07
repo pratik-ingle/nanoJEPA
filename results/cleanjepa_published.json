@@ -1,0 +1,20 @@
+{
+  "source": "CleanJepa's Grid9 results figure and table of 2026-12-06: Hugging Face dataset CleanJepa/results, grid9/2026-12-06/README.md and results/plan_grid9_<level>_<model>.json",
+  "notes": [
+    "Success in % of the 50 test tasks per level; one training seed each (3072), 10 epochs.",
+    "LeWM, LpWM and DINO-WM are CleanJepa's results of 2026-12-04 (grid9/2026-12-04-cem200x5, evaluation at CleanJepa commit 911f379).",
+    "VICReg WM, Token WM, SADL and INTACT were trained and evaluated at CleanJepa commit 1cefbba.",
+    "INTACT (direct) plans with INTACT's search-free planner; every other model plans with CEM."
+  ],
+  "models": {
+    "LeWM": {"l0": 32, "l1": 64, "l2": 34, "l3": 24, "l4": 76, "l5": 66},
+    "LpWM": {"l0": 22, "l1": 50, "l2": 26, "l3": 26, "l4": 86, "l5": 68},
+    "DINO-WM": {"l0": 88, "l1": 70, "l2": 62, "l3": 20, "l4": 76, "l5": 80},
+    "VICReg WM": {"l0": 42, "l1": 50, "l2": 24, "l3": 20, "l4": 64, "l5": 60},
+    "Token WM": {"l0": 84, "l1": 52, "l2": 16, "l3": 6, "l4": 78, "l5": 50},
+    "SADL": {"l0": 38, "l1": 48, "l2": 24, "l3": 18, "l4": 52, "l5": 62},
+    "INTACT (CEM)": {"l0": 34, "l1": 72, "l2": 24, "l3": 56, "l4": 78, "l5": 60},
+    "INTACT (direct)": {"l0": 30, "l1": 36, "l2": 2, "l3": 8, "l4": 86, "l5": 100}
+  },
+  "random": {"l0": 20, "l1": 16, "l2": 16, "l3": 8, "l4": 6, "l5": 34}
+}
