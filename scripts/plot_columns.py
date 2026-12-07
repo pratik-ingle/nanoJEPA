@@ -2,14 +2,14 @@
 
     python scripts/plot_columns.py [results]
 
-Reads <results>/summary.json (scripts/make_table.py) for Small JEPA: the mean over training seeds, with a whisker of
+Reads <results>/summary.json (scripts/make_table.py) for NanoJEPA: the mean over training seeds, with a whisker of
 one sample standard deviation each way. The other columns are the eight rows of
 results/cleanjepa_published.json (seven models, INTACT scored with two planners) and random moves, one seed each.
 The two INTACT columns share a colour; the one with its direct planner is hatched. The colours and their order pass
 the colour-vision checks for adjacent bars in both themes.
 Writes <results>/grid9_columns_{light,dark}.{png,svg}; `--theme light --accent '#2d5bff' --out FILE` writes one PNG.
 
-Several Small JEPA settings side by side, e.g. 10 and 30 epochs at one SIGReg weight:
+Several NanoJEPA settings side by side, e.g. 10 and 30 epochs at one SIGReg weight:
 
     python scripts/plot_columns.py results_weight00791 --ours "results_weight00791/10=10 epochs" \
         --ours "results_weight00791/30=30 epochs" --title "SIGReg weight 0.00791" --name grid9_columns_weight00791
@@ -39,7 +39,7 @@ THEMES = {
              "ours": "#6a8bff", "ours2": "#3d55b0", "LeWM": "#0aac23", "LpWM": "#e24d8b", "DINO-WM": "#d28e05", "VICReg WM": "#00a888",
              "Token WM": "#e76624", "SADL": "#9887ef", "INTACT (CEM)": "#eb6263", "INTACT (direct)": "#eb6263", "random": "#6e6e6e"},
 }
-OURS_LABEL = "Small JEPA: CNN + MLP world model with SIGReg, 4.0M parameters"
+OURS_LABEL = "NanoJEPA: CNN + MLP world model with SIGReg, 4.0M parameters"
 BAR, GAP, ROUND, GROUP_GAP, BAND_PAD = 0.205, 0.016, 0.036, 0.12, 0.06      # inches
 YMAX = 128.0
 HATCHED = {"INTACT (direct)"}
@@ -47,7 +47,7 @@ HATCHED = {"INTACT (direct)"}
 
 def draw(ours: list[tuple[dict, str, str]], published: dict, t: dict, out_png: Path, svg: bool = True, title: str | None = None,
          note: str = "") -> None:
-    """`ours`: (summary, legend label, short label) for each Small JEPA setting; the last one is drawn in the full accent."""
+    """`ours`: (summary, legend label, short label) for each NanoJEPA setting; the last one is drawn in the full accent."""
     n_seeds = len(ours[-1][0]["seeds"])
     colours = [t["ours2"]] * (len(ours) - 1) + [t["ours"]]
     bars = [{"label": label, "short": short, "colour": c, "ours": True,
@@ -67,10 +67,10 @@ def draw(ours: list[tuple[dict, str, str]], published: dict, t: dict, out_png: P
     gs = fig.add_gridspec(2, 3, left=0.055, right=0.985, top=0.765, bottom=0.125, wspace=0.10, hspace=0.32)
     fig.text(0.055, 0.958, "Grid9: planning success by level" + (f", {title}" if title else ""), color=t["ink"], fontsize=15,
              fontweight="bold", va="center")
-    fig.text(0.055, 0.920, f"Success in % of the 50 test tasks per level. Small JEPA: mean of {n_seeds} training seeds "
+    fig.text(0.055, 0.920, f"Success in % of the 50 test tasks per level. NanoJEPA: mean of {n_seeds} training seeds "
              "(whisker: ± 1 standard deviation); the published bars are CleanJepa's, 1 seed each." + (f" {note}" if note else ""),
              color=t["ink2"], fontsize=9, va="center")
-    rows = [bars[:n_ours], bars[n_ours:]]           # the legend: Small JEPA on its own row, then every other column
+    rows = [bars[:n_ours], bars[n_ours:]]           # the legend: NanoJEPA on its own row, then every other column
     for r_i, row in enumerate(rows):
         x, y = 0.055, 0.878 - r_i * 0.036
         for b in row:
@@ -140,9 +140,9 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("results", nargs="?", default="results")
     p.add_argument("--theme", choices=sorted(THEMES), default=None, help="one theme only (with --out)")
-    p.add_argument("--accent", default=None, help="Small JEPA's colour, e.g. a site's own accent")
+    p.add_argument("--accent", default=None, help="NanoJEPA's colour, e.g. a site's own accent")
     p.add_argument("--out", default=None, help="a single PNG to write (with --theme)")
-    p.add_argument("--ours", action="append", default=[], metavar="DIR=LABEL", help="a Small JEPA setting to show (repeatable)")
+    p.add_argument("--ours", action="append", default=[], metavar="DIR=LABEL", help="a NanoJEPA setting to show (repeatable)")
     p.add_argument("--title", default=None, help="added to the figure's title")
     p.add_argument("--note", default="", help="added to the subtitle, e.g. the GPU")
     p.add_argument("--name", default="grid9_columns", help="output file name, without theme and extension")
@@ -152,9 +152,9 @@ def main() -> int:
         ours = []
         for spec in a.ours:
             d, label = spec.split("=", 1)
-            ours.append((json.loads((Path(d) / "summary.json").read_text()), f"Small JEPA, {label}", f"Small JEPA {label}"))
+            ours.append((json.loads((Path(d) / "summary.json").read_text()), f"NanoJEPA, {label}", f"NanoJEPA {label}"))
     else:
-        ours = [(json.loads((folder / "summary.json").read_text()), OURS_LABEL, "Small JEPA")]
+        ours = [(json.loads((folder / "summary.json").read_text()), OURS_LABEL, "NanoJEPA")]
     published = json.loads(PUBLISHED.read_text())
     for theme in ([a.theme] if a.theme else THEMES):
         t = dict(THEMES[theme])

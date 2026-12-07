@@ -1,4 +1,4 @@
-"""Count the parameters of Small JEPA and of CleanJepa's LeWM, LpWM and DINO-WM models on Grid9, part by part.
+"""Count the parameters of NanoJEPA and of CleanJepa's LeWM, LpWM and DINO-WM models on Grid9, part by part.
 
     python scripts/count_parameters.py
 
@@ -52,8 +52,8 @@ def models() -> dict[str, nn.Module]:
     vit = dict(img_size=224, patch_size=14, embed_dim=192, depth=12, heads=3)
     lewm = dict(embed_dim=192, representation="cls", pool=2, use_projector=True)
     return {
-        "Small JEPA (predictor 1,024)": SmallWorldModel(latent=64, enc_hidden=512, pred_hidden=1024, action_dim=2),
-        "Small JEPA (predictor 512)": SmallWorldModel(latent=64, enc_hidden=512, pred_hidden=512, action_dim=2),
+        "NanoJEPA (predictor 1,024)": SmallWorldModel(latent=64, enc_hidden=512, pred_hidden=1024, action_dim=2),
+        "NanoJEPA (predictor 512)": SmallWorldModel(latent=64, enc_hidden=512, pred_hidden=512, action_dim=2),
         "LeWM, CleanJepa's recipe": JEPAWorldModel(encoder=ViTEncoder(**vit), **lewm, **common),
         "LpWM, CleanJepa's recipe": JEPAWorldModel(encoder=ViTEncoder(**vit), **lewm, **(common | {"relu_out": True})),
         "DINO-WM, CleanJepa's recipe, trained part": JEPAWorldModel(encoder=NoEncoder(), embed_dim=384, representation="patches",

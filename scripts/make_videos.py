@@ -147,7 +147,7 @@ def frame_level(rec: dict, t: int, n_tasks: int = 8, cols: int = 4) -> Image.Ima
     img = Image.new("RGB", (W, H), SURFACE)
     d = ImageDraw.Draw(img)
     lv = rec["level"]
-    d.text((margin, 26), f"Small JEPA on Grid9  {lv.upper()} {NAMES[lv].lower()}", font=font(30, True), fill=INK)
+    d.text((margin, 26), f"NanoJEPA on Grid9  {lv.upper()} {NAMES[lv].lower()}", font=font(30, True), fill=INK)
     d.text((margin, 70), TASK[lv], font=font(17), fill=INK2)
     d.text((margin, 94), f"The first {n_tasks} of the 50 test tasks · training seed {rec['seed']} · CEM planning in the "
            "model's 64-number latent, one move at a time", font=font(15), fill=INK2)
@@ -205,7 +205,7 @@ def frame_overview(recs: list[dict], t: int, n_tasks: int = 4) -> Image.Image:
     W, H = W + W % 2, H + H % 2
     img = Image.new("RGB", (W, H), SURFACE)
     d = ImageDraw.Draw(img)
-    d.text((margin, 24), "Small JEPA plans on the six Grid9 levels", font=font(26, True), fill=INK)
+    d.text((margin, 24), "NanoJEPA plans on the six Grid9 levels", font=font(26, True), fill=INK)
     d.text((margin, 62), f"The first {n_tasks} of the 50 test tasks per level · training seed {recs[0]['seed']} · a 4.0M-parameter "
            "CNN + MLP world model trained with SIGReg", font=font(14), fill=INK2)
     for i, rec in enumerate(recs):

@@ -7,13 +7,13 @@
     "INTACT is one model scored with two planners, so both of its rows have the same size.",
     "DINO-WM: CleanJepa publishes no training log for it. Its size here is computed from the dino-wm preset of recipes/train_wm.py at commit 2fe4e74 with the recipe's other defaults: 26,051,328 trained parameters (the predictor, the prediction head and the action embedding) and the 22,056,576 parameters of the frozen, pre-trained DINOv2 ViT-S/14 encoder."
   ],
-  "small_jepa": {
+  "nano_jepa": {
     "parameters": 4007488,
     "millions": 4.01,
     "parts": {"encoder: 4 convolutions": 690624, "encoder: MLP": 2131008, "predictor: MLP": 1185856},
     "source": "scripts/count_parameters.py"
   },
-  "small_jepa_pred512": {
+  "nano_jepa_pred512": {
     "parameters": 3152448,
     "millions": 3.15,
     "parts": {"encoder: 4 convolutions": 690624, "encoder: MLP": 2131008, "predictor: MLP": 330816},

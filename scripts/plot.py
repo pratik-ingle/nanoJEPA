@@ -1,11 +1,11 @@
-"""The figure: Grid9 planning success by level, Small JEPA (this repo's model) beside CleanJepa's published models.
+"""The figure: Grid9 planning success by level, NanoJEPA (this repo's model) beside CleanJepa's published models.
 
     python scripts/plot.py [results]
 
-Reads <results>/summary.json (scripts/make_table.py) for Small JEPA: the mean over training seeds, with a
+Reads <results>/summary.json (scripts/make_table.py) for NanoJEPA: the mean over training seeds, with a
 whisker of one sample standard deviation each way. The other rows are CleanJepa's published numbers, one seed
 each, from results/cleanjepa_published.json (which names their source).
-One panel per level and one for the six-level mean; Small JEPA's row is in colour, every other row in grey.
+One panel per level and one for the six-level mean; NanoJEPA's row is in colour, every other row in grey.
 Writes <results>/grid9_{light,dark}.{png,svg}.
 """
 
@@ -31,7 +31,7 @@ THEMES = {
     "dark": {"surface": "#191919", "ink": "#efefef", "ink2": "#9c9c9c", "grid": "#303030", "base": "#474747",
              "band": "#262b3d", "ours": "#6a8bff", "other": "#6e6e6e"},
 }
-OURS = "Small JEPA"
+OURS = "NanoJEPA"
 BAR, PITCH, OURS_GAP, ROUND = 0.150, 0.228, 0.075, 0.042          # inches
 XMAX = 124.0                                                       # room right of 100 for the value labels
 FIG_W, FIG_H = 12.0, 7.5
@@ -39,7 +39,7 @@ LEFT, RIGHT, TOP, BOTTOM, WGAP, HGAP = 1.42, 0.22, 1.42, 0.42, 0.26, 0.86   # in
 
 
 def rows_for(summary: dict, published: dict) -> list[dict]:
-    """Small JEPA's row, CleanJepa's models in its figure's order, random moves; each with a value per level and a six-level mean."""
+    """NanoJEPA's row, CleanJepa's models in its figure's order, random moves; each with a value per level and a six-level mean."""
     rows = [{"name": OURS, "ours": True, "value": {lv: summary["levels"][lv]["mean"] for lv in LEVELS},
              "sd": {**{lv: summary["levels"][lv]["sd"] for lv in LEVELS}, "six": summary["six_level_mean"]["sd"]}}]
     for name, v in published["models"].items():

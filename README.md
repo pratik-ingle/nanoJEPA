@@ -1,15 +1,15 @@
-# Small JEPA
+# NanoJEPA
 
-**Small JEPA** is a small latent world model on the six levels of
+**NanoJEPA** is a small latent world model on the six levels of
 [CleanJepa](https://github.com/HappyFox001/CleanJepa)'s Grid9 benchmark: a four-layer CNN encoder and an MLP
 predictor, 4.0M parameters, trained with a prediction loss and SIGReg for about 50 seconds per level, and scored
 with CleanJepa's own planning evaluation. It is a JEPA with actions: the current and the next frame go through
 one encoder, and the predictor works on the latents, with no decoder. The post about it:
-[Small JEPA: A 4M-Parameter World Model](https://pratik-ingle.github.io/writing/small-jepa/).
+[NanoJEPA: A 4M-Parameter World Model](https://pratik-ingle.github.io/writing/nano-jepa/).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/grid9_dark.png">
-  <img src="results/grid9_light.png" alt="Grid9 planning success by level: Small JEPA (mean of 3 seeds) beside CleanJepa's eight published rows and random moves">
+  <img src="results/grid9_light.png" alt="Grid9 planning success by level: NanoJEPA (mean of 3 seeds) beside CleanJepa's eight published rows and random moves">
 </picture>
 
 Averaged over the six levels it plans **74.4 ± 3.1%** of the test tasks (three training seeds). The eight
@@ -18,7 +18,7 @@ rows CleanJepa publishes (seven models, INTACT scored with two planners) reach 4
 
 ## Watch it plan
 
-![Small JEPA planning on the six Grid9 levels: the first 4 of the 50 test tasks per level, move by move](results/videos/grid9_overview.gif)
+![NanoJEPA planning on the six Grid9 levels: the first 4 of the 50 test tasks per level, move by move](results/videos/grid9_overview.gif)
 
 The first 4 of the 50 test tasks of each level, move by move, with the weights of training seed 1. Each panel is
 the 72 × 72 frame the model sees, the goal cell outlined, a faint trail of where the agent (L3: the block) has
@@ -31,14 +31,14 @@ them from trained weights.
 
 ## Results
 
-Success in % of the 50 test tasks of each level. Small JEPA: mean ± sample standard deviation over training
+Success in % of the 50 test tasks of each level. NanoJEPA: mean ± sample standard deviation over training
 seeds 1–3. Every other row: CleanJepa's published numbers of 2026-12-06, one seed each
 ([results/cleanjepa_published.json](results/cleanjepa_published.json) names the source). Best of each column
 in **bold**, second <u>underlined</u>.
 
 | Model | L0 empty | L1 maze | L2 distractor | L3 push | L4 stochastic | L5 wind | Six-level mean |
 |---|---|---|---|---|---|---|---|
-| Small JEPA (this repo) | 74.0 ± 10.0 | **84.7 ± 6.1** | 32.0 ± 2.0 | **94.7 ± 3.1** | **88.0 ± 2.0** | 73.3 ± 1.2 | **74.4 ± 3.1** |
+| NanoJEPA (this repo) | 74.0 ± 10.0 | **84.7 ± 6.1** | 32.0 ± 2.0 | **94.7 ± 3.1** | **88.0 ± 2.0** | 73.3 ± 1.2 | **74.4 ± 3.1** |
 | LeWM | 32 | 64 | <u>34</u> | 24 | 76 | 66 | 49.3 |
 | LpWM | 22 | 50 | 26 | 26 | <u>86</u> | 68 | 46.3 |
 | DINO-WM | **88** | 70 | **62** | 20 | 76 | <u>80</u> | <u>66.0</u> |
@@ -66,7 +66,7 @@ hatched one plans with its direct planner) and random moves:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/grid9_columns_dark.png">
-  <img src="results/grid9_columns_light.png" alt="Grid9 planning success by level as columns: Small JEPA (mean of 3 seeds, with whiskers) beside the eight rows CleanJepa publishes, and random moves">
+  <img src="results/grid9_columns_light.png" alt="Grid9 planning success by level as columns: NanoJEPA (mean of 3 seeds, with whiskers) beside the eight rows CleanJepa publishes, and random moves">
 </picture>
 
 ## Other settings
@@ -100,12 +100,12 @@ The same runs as columns, one figure per SIGReg weight, 10 and 30 epochs side by
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results_epochs/grid9_columns_weight0025_dark.png">
-  <img src="results_epochs/grid9_columns_weight0025_light.png" alt="Grid9 planning success by level with SIGReg weight 0.025: Small JEPA at 10 and 30 epochs beside the eight rows CleanJepa publishes, and random moves">
+  <img src="results_epochs/grid9_columns_weight0025_light.png" alt="Grid9 planning success by level with SIGReg weight 0.025: NanoJEPA at 10 and 30 epochs beside the eight rows CleanJepa publishes, and random moves">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results_weight00791/grid9_columns_weight00791_dark.png">
-  <img src="results_weight00791/grid9_columns_weight00791_light.png" alt="Grid9 planning success by level with SIGReg weight 0.00791: Small JEPA at 10 and 30 epochs beside the eight rows CleanJepa publishes, and random moves">
+  <img src="results_weight00791/grid9_columns_weight00791_light.png" alt="Grid9 planning success by level with SIGReg weight 0.00791: NanoJEPA at 10 and 30 epochs beside the eight rows CleanJepa publishes, and random moves">
 </picture>
 
 **Predictor width** (30 epochs, weight 0.025; both columns trained and evaluated on an NVIDIA A30; the 1,024
@@ -159,7 +159,7 @@ frame (3, 72, 72) -> 4 convolutions of stride 2 -> MLP -> z (64 numbers)
   training logs print), and 48.11M for DINO-WM: 26.05M trained and 22.06M in its frozen, pre-trained encoder.
   CleanJepa publishes no training log for DINO-WM, so that size is computed from its recipe.
   [results/model_sizes.json](results/model_sizes.json) lists each size with its source, and
-  `python scripts/count_parameters.py` counts Small JEPA and CleanJepa's LeWM, LpWM and DINO-WM part by part.
+  `python scripts/count_parameters.py` counts NanoJEPA and CleanJepa's LeWM, LpWM and DINO-WM part by part.
 - **Evaluation:** CleanJepa's, unchanged, with the Grid9 defaults of its `recipes/eval_plan.py`: 50 test tasks
   per level (task seed 0), CEM with 200 samples, 5 rounds and plans of 8 steps, one move executed before
   planning again, a budget of 25 moves. The planner's cost is the squared distance between the last predicted
@@ -214,7 +214,7 @@ It shows that a small, plain network trained for under a minute per level (on an
 rates on Grid9. It does not show that small networks are better in general, and it does not show which difference
 between the systems matters, because they differ in many things at once:
 
-| | Small JEPA (this repo) | CleanJepa's LeWM recipe (`train_wm.py --preset lewm`) |
+| | NanoJEPA (this repo) | CleanJepa's LeWM recipe (`train_wm.py --preset lewm`) |
 |---|---|---|
 | Encoder | 4 convolutions and an MLP | ViT, patch size 14 |
 | Predictor | MLP, 2 hidden layers of 1,024 | transformer, 6 layers |
@@ -240,7 +240,7 @@ Other things to keep in mind:
   evaluation follows.
 - **Our own reruns of two of them differ from the published seeds.** We reran CleanJepa's LeWM and LpWM recipes
   for seeds 1–3 at the pinned commit on an A100. Six-level means: LeWM 42.2 ± 0.4 (published 49.3), LpWM
-  49.2 ± 5.7 (published 46.3). In that rerun LpWM is above Small JEPA on L2 distractor (35.3 ± 7.0 against
+  49.2 ± 5.7 (published 46.3). In that rerun LpWM is above NanoJEPA on L2 distractor (35.3 ± 7.0 against
   32.0) and one task above it on L5 wind (75.3 ± 5.0 against 73.3). Those runs are not in this repo.
 - **The predictor was chosen with these test tasks in view.** Before fixing 2 hidden layers of 1,024 units we
   had tried four predictors on them, 512 units among them, and kept the one with the highest six-level mean.
@@ -271,7 +271,7 @@ Other things to keep in mind:
 | `scripts/plot.py` | the figure |
 | `scripts/plot_columns.py` | the same results as columns, beside every published model |
 | `scripts/make_videos.py` | the videos: replays the evaluation with trained weights and draws every move |
-| `scripts/count_parameters.py` | the parameters of Small JEPA and of CleanJepa's LeWM, LpWM and DINO-WM, part by part |
+| `scripts/count_parameters.py` | the parameters of NanoJEPA and of CleanJepa's LeWM, LpWM and DINO-WM, part by part |
 | `results/` | one result file per run, the tables, the figure, CleanJepa's published numbers, the model sizes |
 | `results/videos/` | the videos, MP4 and GIF: the six levels together, and each level |
 | `results_pred512/` | the same 18 runs with a predictor of 512 hidden units |
@@ -293,14 +293,14 @@ Other things to keep in mind:
 ## Citation
 
 If you use this code or its results, please cite the post that describes them,
-[Small JEPA: A 4M-Parameter World Model](https://pratik-ingle.github.io/writing/small-jepa/):
+[NanoJEPA: A 4M-Parameter World Model](https://pratik-ingle.github.io/writing/nano-jepa/):
 
 ```bibtex
-@misc{ingle2026smalljepa,
-  title  = {{Small JEPA: A 4M-Parameter World Model}},
+@misc{ingle2026nanojepa,
+  title  = {{NanoJEPA: A 4M-Parameter World Model}},
   author = {Ingle, Pratik},
   year   = {2026},
-  url    = {https://pratik-ingle.github.io/writing/small-jepa/},
+  url    = {https://pratik-ingle.github.io/writing/nano-jepa/},
   note   = {Blog post}
 }
 ```

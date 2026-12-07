@@ -18,8 +18,8 @@ from pathlib import Path
 LEVELS = ("l0", "l1", "l2", "l3", "l4", "l5")
 NAMES = {"l0": "L0 empty", "l1": "L1 maze", "l2": "L2 distractor", "l3": "L3 push", "l4": "L4 stochastic", "l5": "L5 wind"}
 PUBLISHED = Path(__file__).resolve().parents[1] / "results" / "cleanjepa_published.json"
-OURS = "Small JEPA (this repo)"
-# A folder of runs made with other settings names them in its row: "Small JEPA (10 epochs)", "Small JEPA (512 units)".
+OURS = "NanoJEPA (this repo)"
+# A folder of runs made with other settings names them in its row: "NanoJEPA (10 epochs)", "NanoJEPA (512 units)".
 DEFAULTS = {"epochs": (30, "{} epochs"), "pred_hidden": (1024, "{:,} units"), "sigreg_weight": (0.025, "SIGReg weight {}")}
 DEFAULT_GPU = "NVIDIA A30"                                       # the GPU of the runs in results/
 
@@ -29,7 +29,7 @@ def row_name(model: dict, gpu: str = DEFAULT_GPU) -> str:
     changed = [text.format(model[k]) for k, (default, text) in DEFAULTS.items() if model.get(k, default) != default]
     if gpu != DEFAULT_GPU:
         changed.append(gpu.replace("NVIDIA GeForce ", "").replace("NVIDIA ", ""))
-    return f"Small JEPA ({', '.join(changed)})" if changed else OURS
+    return f"NanoJEPA ({', '.join(changed)})" if changed else OURS
 
 
 def comparison(summary: dict, published: dict, name_ours: str = OURS) -> str:
