@@ -27,9 +27,9 @@ LEVELS = ("l0", "l1", "l2", "l3", "l4", "l5")
 NAMES = {"l0": "Empty", "l1": "Maze", "l2": "Distractor", "l3": "Push", "l4": "Stochastic", "l5": "Wind"}
 THEMES = {
     "light": {"surface": "#ffffff", "ink": "#191919", "ink2": "#666666", "grid": "#e7e7e7", "base": "#c2c2c2",
-              "band": "#eef1f6", "ours": "#f47230", "other": "#b9b9b9"},
+              "band": "#eef2ff", "ours": "#2d5bff", "other": "#b9b9b9"},
     "dark": {"surface": "#191919", "ink": "#efefef", "ink2": "#9c9c9c", "grid": "#303030", "base": "#474747",
-             "band": "#2a2d33", "ours": "#e76624", "other": "#6e6e6e"},
+             "band": "#262b3d", "ours": "#6a8bff", "other": "#6e6e6e"},
 }
 OURS = "Small JEPA"
 BAR, PITCH, OURS_GAP, ROUND = 0.150, 0.228, 0.075, 0.042          # inches
