@@ -10,7 +10,7 @@ url: "https://pratik-ingle.github.io/writing/small-jepa/"
 license: MIT
 preferred-citation:
   type: blog
-  title: "Small JEPA: A 4M-Parameter World Model on Grid9"
+  title: "Small JEPA: A 4M-Parameter World Model"
   authors:
     - family-names: Ingle
       given-names: Pratik

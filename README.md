@@ -5,7 +5,7 @@
 predictor, 4.0M parameters, trained with a prediction loss and SIGReg for about 50 seconds per level, and scored
 with CleanJepa's own planning evaluation. It is a JEPA with actions: the current and the next frame go through
 one encoder, and the predictor works on the latents, with no decoder. The post about it:
-[Small JEPA: A 4M-Parameter World Model on Grid9](https://pratik-ingle.github.io/writing/small-jepa/).
+[Small JEPA: A 4M-Parameter World Model](https://pratik-ingle.github.io/writing/small-jepa/).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/grid9_dark.png">
@@ -293,11 +293,11 @@ Other things to keep in mind:
 ## Citation
 
 If you use this code or its results, please cite the post that describes them,
-[Small JEPA: A 4M-Parameter World Model on Grid9](https://pratik-ingle.github.io/writing/small-jepa/):
+[Small JEPA: A 4M-Parameter World Model](https://pratik-ingle.github.io/writing/small-jepa/):
 
 ```bibtex
 @misc{ingle2026smalljepa,
-  title  = {{Small JEPA: A 4M-Parameter World Model on Grid9}},
+  title  = {{Small JEPA: A 4M-Parameter World Model}},
   author = {Ingle, Pratik},
   year   = {2026},
   url    = {https://pratik-ingle.github.io/writing/small-jepa/},
