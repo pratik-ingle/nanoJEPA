@@ -96,6 +96,18 @@ sample standard deviation; best of each row in **bold**, and in the first table 
 - **Folders:** [results_epochs/10](results_epochs/10), [results_epochs/30](results_epochs/30),
   [results_weight00791/10](results_weight00791/10) and [results_weight00791/30](results_weight00791/30).
 
+The same runs as columns, one figure per SIGReg weight, 10 and 30 epochs side by side, beside every published model:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results_epochs/grid9_columns_weight0025_dark.png">
+  <img src="results_epochs/grid9_columns_weight0025_light.png" alt="Grid9 planning success by level with SIGReg weight 0.025: Small JEPA at 10 and 30 epochs beside the eight rows CleanJepa publishes, and random moves">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results_weight00791/grid9_columns_weight00791_dark.png">
+  <img src="results_weight00791/grid9_columns_weight00791_light.png" alt="Grid9 planning success by level with SIGReg weight 0.00791: Small JEPA at 10 and 30 epochs beside the eight rows CleanJepa publishes, and random moves">
+</picture>
+
 **Predictor width** (30 epochs, weight 0.025; both columns trained and evaluated on an NVIDIA A30; the 1,024
 column is the result of the first table):
 
