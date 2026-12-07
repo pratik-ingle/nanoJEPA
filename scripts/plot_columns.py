@@ -1,11 +1,12 @@
-"""A second figure: Grid9 planning success by level as columns, beside the three models of CleanJepa's first figure.
+"""A second figure: Grid9 planning success by level as columns, beside every model CleanJepa publishes.
 
     python scripts/plot_columns.py [results]
 
 Reads <results>/summary.json (scripts/make_table.py) for Small JEPA: the mean over training seeds, with a whisker of
-one sample standard deviation each way. The other columns are LeWM, LpWM, DINO-WM and random moves from
-results/cleanjepa_published.json, one seed each: the models CleanJepa's results figure showed until 2026-12-06. The
-five models it added that day are in scripts/plot.py's figure and in results/comparison.md.
+one sample standard deviation each way. The other columns are the eight rows of
+results/cleanjepa_published.json (seven models, INTACT scored with two planners) and random moves, one seed each.
+The two INTACT columns share a colour; the one with its direct planner is hatched. The colours and their order pass
+the colour-vision checks for adjacent bars in both themes.
 Writes <results>/grid9_columns_{light,dark}.{png,svg}; `--theme light --accent '#2d5bff' --out FILE` writes one PNG.
 """
 
@@ -25,16 +26,18 @@ from matplotlib.patches import BoxStyle, FancyBboxPatch  # noqa: E402
 PUBLISHED = Path(__file__).resolve().parents[1] / "results" / "cleanjepa_published.json"
 LEVELS = ("l0", "l1", "l2", "l3", "l4", "l5")
 NAMES = {"l0": "Empty", "l1": "Maze", "l2": "Distractor", "l3": "Push", "l4": "Stochastic", "l5": "Wind"}
-SHOWN = ("LeWM", "LpWM", "DINO-WM")
 THEMES = {
     "light": {"surface": "#ffffff", "ink": "#191919", "ink2": "#666666", "grid": "#e7e7e7", "base": "#c2c2c2", "band": "#eef2ff",
-              "ours": "#2d5bff", "LeWM": "#00b894", "LpWM": "#f2a600", "DINO-WM": "#ee7fac", "random": "#b9b9b9"},
+              "ours": "#2d5bff", "LeWM": "#008a17", "LpWM": "#ee7fac", "DINO-WM": "#f2a600", "VICReg WM": "#00b894",
+              "Token WM": "#f47230", "SADL": "#6a4ce2", "INTACT (CEM)": "#ec4647", "INTACT (direct)": "#ec4647", "random": "#b9b9b9"},
     "dark": {"surface": "#191919", "ink": "#efefef", "ink2": "#9c9c9c", "grid": "#303030", "base": "#474747", "band": "#262b3d",
-             "ours": "#6a8bff", "LeWM": "#00a888", "LpWM": "#d28e05", "DINO-WM": "#e24d8b", "random": "#6e6e6e"},
+             "ours": "#6a8bff", "LeWM": "#0aac23", "LpWM": "#e24d8b", "DINO-WM": "#d28e05", "VICReg WM": "#00a888",
+             "Token WM": "#e76624", "SADL": "#9887ef", "INTACT (CEM)": "#eb6263", "INTACT (direct)": "#eb6263", "random": "#6e6e6e"},
 }
 OURS_LABEL = "Small JEPA: CNN + MLP world model with SIGReg, 4.0M parameters"
-BAR, GAP, ROUND, GROUP_GAP, BAND_PAD = 0.25, 0.021, 0.042, 0.17, 0.075      # inches
-YMAX = 126.0
+BAR, GAP, ROUND, GROUP_GAP, BAND_PAD = 0.205, 0.016, 0.036, 0.12, 0.06      # inches
+YMAX = 128.0
+HATCHED = {"INTACT (direct)"}
 
 
 def draw(summary: dict, published: dict, t: dict, out_png: Path, svg: bool = True) -> None:
@@ -42,9 +45,8 @@ def draw(summary: dict, published: dict, t: dict, out_png: Path, svg: bool = Tru
     bars = [{"label": OURS_LABEL, "short": "Small JEPA", "colour": t["ours"], "ours": True,
              "mean": {lv: summary["levels"][lv]["mean"] for lv in LEVELS}, "sd": {lv: summary["levels"][lv]["sd"] for lv in LEVELS},
              "six": summary["six_level_mean"]["mean"]}]
-    for name in SHOWN:
-        v = published["models"][name]
-        bars.append({"label": f"{name}, published", "short": name, "colour": t[name], "ours": False,
+    for name, v in published["models"].items():
+        bars.append({"label": name, "short": name, "colour": t[name], "ours": False, "hatch": name in HATCHED,
                      "mean": {lv: float(v[lv]) for lv in LEVELS}, "six": statistics.mean(v[lv] for lv in LEVELS)})
     r = published["random"]
     bars.append({"label": "Random moves", "short": "Random moves", "colour": t["random"], "ours": False,
@@ -52,19 +54,23 @@ def draw(summary: dict, published: dict, t: dict, out_png: Path, svg: bool = Tru
 
     plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Liberation Sans", "Arial", "Helvetica", "DejaVu Sans"],
                          "svg.fonttype": "none"})
-    fig = plt.figure(figsize=(11.6, 6.8), facecolor=t["surface"])
-    gs = fig.add_gridspec(2, 3, left=0.055, right=0.985, top=0.795, bottom=0.115, wspace=0.10, hspace=0.34)
-    fig.text(0.055, 0.955, "Grid9: planning success by level", color=t["ink"], fontsize=15, fontweight="bold", va="center")
-    fig.text(0.055, 0.915, f"Success in % of the 50 test tasks per level. Small JEPA: mean of {n_seeds} training seeds "
+    fig = plt.figure(figsize=(11.6, 7.2), facecolor=t["surface"])
+    gs = fig.add_gridspec(2, 3, left=0.055, right=0.985, top=0.765, bottom=0.125, wspace=0.10, hspace=0.32)
+    fig.text(0.055, 0.958, "Grid9: planning success by level", color=t["ink"], fontsize=15, fontweight="bold", va="center")
+    fig.text(0.055, 0.920, f"Success in % of the 50 test tasks per level. Small JEPA: mean of {n_seeds} training seeds "
              "(whisker: ± 1 standard deviation); the published bars are CleanJepa's, 1 seed each.", color=t["ink2"], fontsize=9, va="center")
-    x = 0.055
-    for b in bars:                                   # the legend: one row, a swatch and a name
-        fig.patches.append(FancyBboxPatch((x, 0.862), 0.011, 0.018, boxstyle=BoxStyle.Round(pad=0, rounding_size=0.003),
-                                          mutation_aspect=11.6 / 6.8, transform=fig.transFigure, facecolor=b["colour"], edgecolor="none"))
-        txt = fig.text(x + 0.016, 0.871, b["label"], color=t["ink"] if b["ours"] else t["ink2"], fontsize=9, va="center",
-                       fontweight="bold" if b["ours"] else "normal")
-        fig.canvas.draw()
-        x = txt.get_window_extent().x1 / fig.bbox.width + 0.020
+    rows = [bars[:1], bars[1:]]                     # the legend: Small JEPA on its own row, then every other column
+    for r_i, row in enumerate(rows):
+        x, y = 0.055, 0.878 - r_i * 0.036
+        for b in row:
+            fig.patches.append(FancyBboxPatch((x, y - 0.009), 0.011, 0.018, boxstyle=BoxStyle.Round(pad=0, rounding_size=0.003),
+                                              mutation_aspect=11.6 / 7.2, transform=fig.transFigure, facecolor=b["colour"],
+                                              edgecolor=t["surface"] if b.get("hatch") else "none", lw=0,
+                                              hatch="////" if b.get("hatch") else None))
+            txt = fig.text(x + 0.016, y, b["label"], color=t["ink"] if b["ours"] else t["ink2"], fontsize=9, va="center",
+                           fontweight="bold" if b["ours"] else "normal")
+            fig.canvas.draw()
+            x = txt.get_window_extent().x1 / fig.bbox.width + 0.018
 
     group = len(bars) * BAR + (len(bars) - 1) * GAP + (GROUP_GAP - GAP)
     for i, lv in enumerate(LEVELS):
@@ -99,18 +105,18 @@ def draw(summary: dict, published: dict, t: dict, out_png: Path, svg: bool = Tru
             # rounded at the top, square at the baseline: the box reaches below 0 and the axes clip it
             ax.add_patch(FancyBboxPatch((left, -2 * ROUND * y_per_in), BAR, v + 2 * ROUND * y_per_in,
                                         boxstyle=BoxStyle.Round(pad=0, rounding_size=ROUND), mutation_aspect=y_per_in,
-                                        facecolor=b["colour"], edgecolor="none", zorder=2, clip_on=True))
+                                        facecolor=b["colour"], edgecolor=t["surface"] if b.get("hatch") else "none", lw=0,
+                                        hatch="////" if b.get("hatch") else None, zorder=2, clip_on=True))
             top = v
             if b["ours"]:
                 ax.plot([left + BAR / 2] * 2, [v - b["sd"][lv], v + b["sd"][lv]], color=t["ink"], lw=1.0, solid_capstyle="butt", zorder=4)
                 top = v + b["sd"][lv]
             ax.text(left + BAR / 2, top + 1.8, f"{v:.1f}" if b["ours"] else f"{v:.0f}", ha="center", va="bottom",
-                    fontsize=8.0 if b["ours"] else 7.0, color=t["ink"] if b["ours"] else t["ink2"],
+                    fontsize=7.6 if b["ours"] else 6.4, color=t["ink"] if b["ours"] else t["ink2"],
                     fontweight="bold" if b["ours"] else "normal", zorder=5)
-    six = " · ".join(f"{b['short']} {b['six']:.1f}" for b in bars)
-    fig.text(0.055, 0.058, f"Six-level mean:  {six}", color=t["ink"], fontsize=8.6, va="center")
-    fig.text(0.055, 0.028, "The five models CleanJepa added on 2026-12-06 (VICReg WM, Token WM, SADL, INTACT with CEM and with "
-             "its direct planner) are in the repository's main figure and table.", color=t["ink2"], fontsize=7.8, va="center")
+    six = [f"{b['short']} {b['six']:.1f}" for b in bars]
+    fig.text(0.055, 0.060, "Six-level mean:  " + " · ".join(six[:5]), color=t["ink"], fontsize=8.6, va="center")
+    fig.text(0.055, 0.030, " · ".join(six[5:]), color=t["ink"], fontsize=8.6, va="center")
     fig.savefig(out_png, dpi=200, facecolor=t["surface"])
     if svg:
         fig.savefig(out_png.with_suffix(".svg"), facecolor=t["surface"])
