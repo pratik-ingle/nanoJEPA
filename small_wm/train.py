@@ -32,7 +32,8 @@ from .model import SmallWorldModel, count_parameters
 
 def parse_args(argv=None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--level", choices=sorted(LEVELS), required=True)
+    p.add_argument("--level", choices=[*sorted(LEVELS), "pusht"], required=True,
+                   help="a Grid9 level, or pusht (needs --data: a folder made by `python -m small_wm.pusht prepare`)")
     p.add_argument("--data", default=None, help="a local grid_<level>.h5; default: the level's file on the Hugging Face Hub")
     p.add_argument("--out", required=True)
     p.add_argument("--seed", type=int, default=1)
@@ -86,8 +87,16 @@ def main(argv=None) -> None:
     if device.type == "cuda":
         torch.backends.cudnn.benchmark = True
 
-    data = load_level(args.data or LEVELS[args.level], device)
-    model = SmallWorldModel(args.latent, args.enc_hidden, args.pred_hidden).to(device).to(memory_format=torch.channels_last)
+    if args.level == "pusht":
+        from .pusht import load_pusht
+        if not args.data:
+            raise SystemExit("--level pusht needs --data, a folder made by `python -m small_wm.pusht prepare`")
+        data = load_pusht(args.data, device)
+    else:
+        data = load_level(args.data or LEVELS[args.level], device)
+    args.action_dim = int(data.actions.shape[1])
+    model = SmallWorldModel(args.latent, args.enc_hidden, args.pred_hidden, action_dim=args.action_dim)
+    model = model.to(device).to(memory_format=torch.channels_last)
     sigreg = SIGReg(num_proj=args.sigreg_projections).to(device)
     decay = [p for p in model.parameters() if p.ndim > 1]           # weights
     no_decay = [p for p in model.parameters() if p.ndim <= 1]       # biases and batch-norm parameters

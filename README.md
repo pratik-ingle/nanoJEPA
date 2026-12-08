@@ -138,6 +138,98 @@ python scripts/run_all.py --runs runs_w00791 --results results_rerun_w00791 -- -
 python scripts/run_all.py --runs runs_pred512 --results results_rerun_pred512 -- --pred-hidden 512
 ```
 
+## Farther goals and Push-T
+
+Two questions people asked after the first results: does it still plan when the goal is far away, and does it work
+on a task with real physics?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/farther_goals_dark.png">
+  <img src="results/farther_goals_light.png" alt="NanoJEPA's success against goal distance: on each Grid9 level (goals 12, 24 and 48 random moves away, beside random moves) and on Push-T (goals 25, 50 and 100 steps ahead, beside the LeWM paper's numbers at 25 steps)">
+</picture>
+
+### Farther goals on Grid9
+
+The same trained models (seeds 1–3) and the same planner with its 8-step plans, on tasks whose goal is 2 and 4 times
+as many random moves from the start, at least 8 or 12 cells away (L3's block: 4 or 6), with a budget of 49 or 97 moves
+(2 × walk + 1). CleanJepa's task sampler redraws a task whose goal is too close up to 1,000 times and then keeps the
+last draw, so with the 48-move walk some tasks end up nearer than asked: 10 of the 50 on the maze and the distractor
+level, and one on push, whose block starts on its goal. Those tasks are left out below, for the model and for random
+moves alike. Success in %, mean ± sample standard deviation over seeds; in brackets, the counted tasks' mean exact
+distance from start to goal (the shortest path in moves; L3: the block's distance in cells).
+
+| Level | 12-move walk | 24-move walk | 48-move walk |
+|---|---|---|---|
+| L0 empty | 74.0 ± 10.0 (5.0) | 83.3 ± 6.4 (8.9) | 92.0 ± 2.0 (12.5) |
+| L1 maze | 84.7 ± 6.1 (4.7) | 61.3 ± 3.1 (8.5) | 25.8 ± 11.8 (12.8, 40 tasks) |
+| L2 distractor | 32.0 ± 2.0 (4.7) | 25.3 ± 11.0 (8.5) | 9.2 ± 5.2 (12.8, 40 tasks) |
+| L3 push | 94.7 ± 3.1 (2.3) | 74.0 ± 6.9 (4.6) | 50.3 ± 7.7 (6.6, 49 tasks) |
+| L4 stochastic | 88.0 ± 2.0 (5.1) | 95.3 ± 1.2 (9.1) | 98.7 ± 2.3 (12.7) |
+| L5 wind | 73.3 ± 1.2 (5.7) | 88.0 ± 2.0 (9.6) | 98.0 ± 0.0 (12.9) |
+| **Six-level mean** | **74.4 ± 3.1** (4.6) | **71.2 ± 1.0** (8.2) | **62.3 ± 1.0** (11.7) |
+| Random moves, six-level mean | 16.7 | 10.3 | 11.7 |
+
+- **Where the way to the goal bends or needs pushes, far goals are much harder.** The maze falls from 84.7% to
+  25.8%, push from 94.7% to 50.3%, the distractor from 32.0% to 9.2%.
+- **On the open boards they are not.** Empty, stochastic and wind rise to 92% to 99%. The budget grows faster than the
+  goal distance there (about 5, 9 and 13 moves away, with 25, 49 and 97 moves to get there), so part of that rise is
+  more room to recover; goals 12 or more cells away also sit near the board's corners and edges. Neither was tested.
+- **Why the maze suffers is not tested here.** One possible reason: in a look at the seed-1 latents (not part of this
+  repo), latent distance on the maze tracks the exact number of moves only over the first two or so, so a planner
+  that looks 8 steps ahead has little to go on when the path to a far goal turns. The empty board has the same short-range latent
+  and still does well with far goals, so this cannot be the whole story.
+- All 54 runs were evaluated on an NVIDIA A30; the 12-move runs reproduce `results/` task for task.
+
+**Beside LeWM and LpWM.** The same tasks, the same counting rule and the same planner settings, with CleanJepa's own
+evaluation script, on our reruns of CleanJepa's LeWM and LpWM recipes (10 epochs, seeds 1–3, an NVIDIA A100; the
+12-move runs reproduce their earlier evaluation task for task). Six-level mean, % of the counted tasks:
+
+| Walk to the goal | NanoJEPA | LeWM (rerun) | LpWM (rerun) | Random moves |
+|---|---|---|---|---|
+| 12 moves | **74.4 ± 3.1** | 42.2 ± 0.4 | 49.2 ± 5.7 | 16.7 |
+| 24 moves | **71.2 ± 1.0** | 29.4 ± 1.0 | 43.0 ± 7.0 | 10.3 |
+| 48 moves | **62.3 ± 1.0** | 17.1 ± 1.7 | 36.7 ± 3.0 | 11.7 |
+
+- **LeWM falls fastest:** from 42.2% to 17.1%. On the empty board it drops from 32.7% to 0.0%, on stochastic
+  from 67.3% to 10.7%.
+- **LpWM holds up on the open boards with randomness:** 100.0% on stochastic and 98.0% on wind at the farthest goals, level
+  with NanoJEPA there, but it reaches 0.0% on the empty board.
+- **Push and the maze are hard for all three,** but NanoJEPA keeps the most: push 50.3% against 2.0% and 1.4%,
+  the maze 25.8% against 7.5% and 15.0%. On the distractor level all three plan fewer than 10% of the farthest tasks (random moves: 0%).
+- **Read with care:** these are our reruns, which differ from CleanJepa's published seeds on the standard tasks
+  (LeWM 42.2 against 49.3, LpWM 49.2 against 46.3); LeWM and LpWM see 3 frames, NanoJEPA 1; they ran on an A100,
+  NanoJEPA on an A30. Every level and walk, with standard deviations: `results_long_goals_baselines/table.md`.
+
+### Push-T
+
+Push-T: a round agent pushes a T-shaped block to a goal pose, with contact physics (stable-worldmodel's
+`swm/PushT-v1`). NanoJEPA is trained on LeWM's Push-T data (`pusht_expert_train.h5`, 18,685 episodes) with the Grid9
+recipe unchanged: 30 epochs, batch 256, SIGReg weight 0.025, a predictor of 1,024 units. One frame in, resized to
+64 × 64; one model step is 5 environment steps (frameskip 5, a 10-number action), as in CleanJepa's Push-T recipe;
+4.02M parameters; about 5 minutes of training per seed on an RTX 4070 SUPER. It is scored with CleanJepa's Push-T
+evaluation, which follows LeWM's: 50 tasks drawn with seed 42 from the data file, the goal the row 25 environment
+steps later, a budget of 50 steps, CEM with 300 samples, 30 kept, 30 rounds, plans of 5 model steps. Goals 50 and 100
+steps ahead (budget 100 and 200; 100 steps also with a tighter budget of 125) test farther goals.
+
+| Goal offset | Budget | NanoJEPA, success % (3 seeds) |
+|---|---|---|
+| 25 steps | 50 steps | **85.3 ± 1.2** (86, 84, 86) |
+| 50 steps | 100 steps | **45.3 ± 6.1** (40, 44, 52) |
+| 100 steps | 200 steps | **13.3 ± 1.2** (14, 14, 12) |
+| 100 steps | 125 steps | **11.3 ± 2.3** (14, 10, 10) |
+
+- **At the standard 25-step goals it plans 85.3% of the tasks.** For the same tasks and settings, the LeWM paper
+  (Table 5) reports, from its own code and its own CEM implementation, LeWM 96.0 ± 2.8, DINO-WM 92.0 ± 1.6 and PLDM
+  78.0 ± 5.0 over three seeds. So NanoJEPA is below LeWM and DINO-WM there and above PLDM. The paper's ± is the
+  standard deviation with n in the denominator; on that convention NanoJEPA's is 0.9.
+- **Success falls with goal distance:** 45.3% at 50 steps and 13.3% at 100, or 11.3 ± 2.3% at 100 steps with the
+  tighter 125-step budget. The LeWM paper reports Push-T only at 25-step goals.
+- **Read these with care:** the published numbers come from LeWM's code and planner, not rerun here; CleanJepa's CEM
+  differs from LeWM's in its internals (no warm start from the previous plan, among others), so the same seed gives
+  different plans. The tasks come from the training file, as in CleanJepa's Push-T evaluation, and 48, 44 and 46 of
+  the 50 tasks at goal offsets 25, 50 and 100 come from episodes NanoJEPA trained on. Nothing was tuned on Push-T. The
+  Push-T runs used Python 3.10, torch 2.14.1 (CUDA 12.6) and stable-worldmodel 0.1.1 on an RTX 4070 SUPER.
+
 ## The model and the recipe
 
 ```
@@ -199,7 +291,24 @@ python scripts/make_table.py results_rerun > results_rerun/table.md
 python scripts/plot.py results_rerun
 ```
 
-The results here were made with Python 3.12, torch 2.5.1 (CUDA 12.1) and CleanJepa at commit `2fe4e74`, which
+Farther goals on Grid9 (with trained weights in `runs/`):
+
+```bash
+python scripts/run_long_goals.py --runs runs --out results_long_goals_rerun
+```
+
+Push-T needs stable-worldmodel's environments (`pip install "stable-worldmodel[env]==0.1.1"`) and LeWM's
+`pusht_expert_train.h5`. Prepare the frames once (64 × 64, about 6 GB), then train and evaluate seeds 1–3:
+
+```bash
+python -m small_wm.pusht prepare --h5 data/pusht_expert_train.h5 --out data/pusht64
+```
+
+```bash
+python scripts/run_pusht.py --prepared data/pusht64 --h5 data/pusht_expert_train.h5 --results results_pusht_rerun
+```
+
+The Grid9 results here were made with Python 3.12, torch 2.5.1 (CUDA 12.1) and CleanJepa at commit `2fe4e74`, which
 `requirements.txt` pins. Training is not bit-reproducible (bf16 autocast, cuDNN autotuning), so a rerun gives
 numbers near these, not these.
 
@@ -274,6 +383,15 @@ Other things to keep in mind:
 | `scripts/count_parameters.py` | the parameters of NanoJEPA and of CleanJepa's LeWM, LpWM and DINO-WM, part by part |
 | `results/` | one result file per run, the tables, the figure, CleanJepa's published numbers, the model sizes |
 | `results/videos/` | the videos, MP4 and GIF: the six levels together, and each level |
+| `small_wm/pusht.py` | prepares the Push-T data at 64 × 64 and loads it for training |
+| `small_wm/evaluate_pusht.py` | CleanJepa's Push-T planning evaluation around this model |
+| `scripts/run_long_goals.py`, `scripts/long_goals_table.py` | the farther-goals runs on Grid9 and their table |
+| `scripts/run_pusht.py`, `scripts/pusht_table.py` | the Push-T runs and their table |
+| `scripts/plot_farther.py` | the farther-goals figure (Grid9 levels and Push-T) |
+| `results_long_goals/` | the farther-goals results: 12-, 24- and 48-move walks, six levels, seeds 1–3; the table counts only the tasks as far as asked |
+| `scripts/long_goals_compare.py` | NanoJEPA, LeWM and LpWM on the farther goals, side by side |
+| `results_long_goals_baselines/` | our LeWM and LpWM reruns on the same farther goals (CleanJepa's evaluation), the table |
+| `results_pusht/` | the Push-T results: goals 25, 50 and 100 steps ahead, seeds 1–3 |
 | `results_pred512/` | the same 18 runs with a predictor of 512 hidden units |
 | `results_epochs/10`, `results_epochs/30` | the same 18 runs for 10 and for 30 epochs, on an RTX 4070 SUPER |
 | `results_weight00791/10`, `results_weight00791/30` | those two with a SIGReg weight of 0.00791 |

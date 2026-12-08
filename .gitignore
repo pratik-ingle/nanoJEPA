@@ -6,3 +6,5 @@ runs_*/
 *.pt
 *.h5
 results_rerun*/
+data/
+results_*_rerun/

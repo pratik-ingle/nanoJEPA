@@ -9,6 +9,11 @@ moves later and at least 4 cells away, 2 for L3's block), the CEM planner (200 s
 when the agent (L3: the block) reaches the goal cell at any step. The random-move baseline on the same
 tasks is reported next to it. The result file is CleanJepa's `cleanjepa.result/v1`.
 
+Farther goals (scripts/run_long_goals.py): `--walk 24 --min-dist 8` or `--walk 48 --min-dist 12` (L3's block: half the
+least distance), with a budget of 2 * walk + 1 moves; the planner and its 8-step plans stay the same. Each result
+records `goal_distance`, the tasks' mean exact distance from start to goal. CleanJepa's sampler keeps its last draw
+when no draw is far enough, so scripts/long_goals_table.py counts only the tasks as far as asked.
+
 `PlannerView` gives CleanJepa's planner the interface of its own world model. This model predicts from
 the newest latent alone, so the planner is shown one frame (CleanJepa's own models see three).
 """
@@ -63,11 +68,25 @@ class PlannerView(nn.Module):
         return (pred_emb[:, :, -1] - goal_emb).pow(2).sum(dim=-1)
 
 
+def goal_distance(level: str, start: torch.Tensor, goal: torch.Tensor) -> float:
+    """Mean exact distance from each task's start to its goal: the shortest path in moves over the walls, or in L3
+    the block's distance in cells (one push per cell, the agent's walk between pushes not counted)."""
+    if level == "l3":
+        return (start - goal).abs().sum(dim=1).float().mean().item()
+    from cleanjepa.worlds.grid9 import shortest_paths
+    d = shortest_paths(level)
+    return d[start[:, 0] * 9 + start[:, 1], goal[:, 0] * 9 + goal[:, 1]].mean().item()
+
+
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--ckpt", required=True)
     p.add_argument("--out", default=None, help="where to write the cleanjepa.result/v1 file")
+    p.add_argument("--walk", type=int, default=WALK, help="random moves from a task's start to its goal (CleanJepa's default: 12)")
+    p.add_argument("--min-dist", type=int, default=None, help="least goal distance in cells (default: CleanJepa's, 4; L3: 2)")
+    p.add_argument("--budget", type=int, default=None, help="moves per task (default: 25 for a 12-move walk, else 2 * walk + 1)")
     a = p.parse_args(argv)
+    budget = a.budget if a.budget is not None else (BUDGET if a.walk == WALK else 2 * a.walk + 1)
 
     from cleanjepa.planners import CEMSolver, MPCPolicy
     from cleanjepa.results import make_result, write_result
@@ -81,19 +100,20 @@ def main(argv=None) -> None:
     model.eval()
     amp = device.type == "cuda" and ckpt["amp"]
 
-    world = Grid9PlanningWorld(args["level"], NUM_TASKS, WALK, None, TASK_SEED)
+    world = Grid9PlanningWorld(args["level"], NUM_TASKS, a.walk, a.min_dist, TASK_SEED)
     metrics = {"random/success_rate": world.rollout(RandomPolicy(world, torch.Generator().manual_seed(TASK_SEED + 2)),
-                                                    BUDGET)["success"].float().mean().item()}
+                                                    budget)["success"].float().mean().item(),
+               "goal_distance": goal_distance(args["level"], world.start.target(), world.goal_cell)}
     torch.manual_seed(TASK_SEED)
     planner = CEMSolver(PlannerView(model, amp), horizon=HORIZON, num_samples=SAMPLES, topk=SAMPLES // 10, n_steps=ROUNDS)
     policy = MPCPolicy(planner, ckpt["action_mean"], ckpt["action_std"], FRAME, device, history_size=1,
                        action_block=world.action_block, receding_horizon=world.receding_horizon,
                        rest_action=world.rest_action, goal_steps=world.goal_steps)
-    out = world.rollout(policy, BUDGET)
+    out = world.rollout(policy, budget)
     metrics["success_rate"] = out["success"].float().mean().item()
     metrics["final_l1"] = out["final_l1"].float().mean().item()
     metrics["plan_ms"] = 1000 * sum(policy.plan_seconds) / max(len(policy.plan_seconds), 1)
-    config = {"env": f"grid9-{args['level']}", "planner": "cem", "num_eval": NUM_TASKS, "horizon": HORIZON, "budget": BUDGET,
+    config = {"env": f"grid9-{args['level']}", "planner": "cem", "num_eval": NUM_TASKS, "horizon": HORIZON, "budget": budget,
               "num_samples": SAMPLES, "n_steps": ROUNDS, "topk": SAMPLES // 10, "seed": TASK_SEED, **world.protocol,
               "model": {"name": "small_wm", **{k: args[k] for k in ("level", "seed", "epochs", "batch_size", "lr", "weight_decay",
                                                                    "sigreg_weight", "latent", "enc_hidden", "pred_hidden")}},

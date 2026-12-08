@@ -1,0 +1,21 @@
+{
+  "goal25": {
+    "source": "LeWM paper (arXiv 2603.19312), Table 5: Push-T success rate, mean over 3 training seeds on the same 50 tasks, goal reachable within 25 steps, budget 50 steps; LeWM's own code and CEM implementation. The paper's standard deviations use n in the denominator.",
+    "goal_offset": 25,
+    "budget": 50,
+    "models": {
+      "LeWM": {
+        "mean": 96.0,
+        "sd": 2.83
+      },
+      "DINO-WM": {
+        "mean": 92.0,
+        "sd": 1.63
+      },
+      "PLDM": {
+        "mean": 78.0,
+        "sd": 5.0
+      }
+    }
+  }
+}
